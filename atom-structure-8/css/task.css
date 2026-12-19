@@ -1,0 +1,830 @@
+/* =====================================================================
+   task.css —— 原子、离子半径共用样式
+   包含：悬浮卡片、周期表归位区、散点图、计算器、统计面板
+   ===================================================================== */
+
+.task-page #stage { padding-top: 0; }
+
+/* ---------------- 主区：周期表在上，下方左右分栏 ---------------- */
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+/* 顶部横带：左任务说明 + 中周期表 + 右数据口径，把整行填满 */
+.top-row {
+  flex: 0 0 396px;
+  display: grid;
+  grid-template-columns: 350px 1fr 350px;
+  gap: 18px;
+  min-height: 0;
+}
+
+.periodic-panel { min-width: 0; }
+
+/* 两侧信息卡 */
+.info-body {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.info-goal {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 600;
+  color: var(--teal-900);
+  letter-spacing: .02em;
+  line-height: 1.4;
+}
+
+.info-steps {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 18px;
+}
+.info-steps li::marker { color: var(--teal-600); font-size: 15px; }
+
+.info-line {
+  display: flex;
+  gap: 10px;
+  font-size: 19px;
+}
+.info-line span {
+  flex: 0 0 72px;
+  color: #5f6d68;
+  font-size: 15px;
+  letter-spacing: .06em;
+  padding-top: 4px;
+}
+
+.info-note {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 17px;
+  line-height: 1.5;
+  color: #5d6b66;
+}
+
+.lower {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 960px 1fr;
+  gap: 18px;
+}
+
+/* 拖拽层：卡片拖出卡片池后临时挂到这里，可跟随指针移动到周期表上方 */
+.drag-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.drag-layer .chem-card { pointer-events: auto; }
+
+/* ---------------- 左侧：散落卡片池 ---------------- */
+.pool-panel .pool {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(240, 253, 250, .55), rgba(247, 245, 240, .35));
+  touch-action: none;
+}
+
+/* 虚线整理区边界，提示学生“这里有卡片可抓” */
+.pool::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px dashed rgba(6, 95, 70, .14);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.pool-watermark {
+  position: absolute;
+  left: 22px;
+  bottom: 16px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  letter-spacing: .2em;
+  color: rgba(6, 95, 70, .18);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------------- 悬浮纸卡 ---------------- */
+.chem-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 88px;
+  height: 112px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+  z-index: 1;
+}
+
+.chem-card.is-dragging { cursor: grabbing; z-index: 60; }
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 用两个平面接力翻面，避免 WebKit 合成 3D 图层时露出镜像文字。
+   收起的一面先变窄，另一面随后展开。隐藏的面不参与点击。 */
+.chem-card .card-inner .card-face {
+  visibility: visible;
+  transform: scaleX(1);
+  transition: transform .17s ease-out .17s, visibility 0s linear .17s;
+}
+.chem-card:not(.is-flipped) .card-inner .back,
+.chem-card.is-flipped .card-inner .front {
+  transform: scaleX(0);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform .17s ease-in, visibility 0s linear .17s;
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .9) inset,
+    0 2px 4px rgba(6, 95, 70, .10),
+    0 12px 22px rgba(6, 95, 70, .10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* 卡面折痕：一条横线 + 右上角小折角 */
+.card-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, transparent 0 34%, rgba(6, 95, 70, .06) 34% calc(34% + 1px), transparent calc(34% + 1px)),
+    linear-gradient(120deg, transparent 0 74%, rgba(6, 95, 70, .05) 74% calc(74% + 1px), transparent calc(74% + 1px));
+}
+
+.card-face.back { background: #fdfffd; }
+
+.card-z {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  font-size: 13px;
+  letter-spacing: .04em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 18px 18px 0;
+  border-color: transparent var(--mint-100) transparent transparent;
+}
+
+.card-sym {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: .02em;
+  color: var(--teal-900);
+}
+
+.card-sym.ion { font-size: 28px; }
+
+.card-name {
+  margin-top: 9px;
+  font-size: 13px;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+}
+
+/* 背面：数值 + 口径 */
+.card-value {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  color: var(--teal-800);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.card-value small { font-size: 13px; color: var(--ink-soft); margin-left: 2px; }
+
+.card-unit {
+  margin-top: 5px;
+  font-size: 13px;
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.card-source {
+  margin-top: 8px;
+  padding-top: 6px;
+  width: 82%;
+  border-top: 1px dashed var(--line);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+  color: #8a9490;
+}
+
+/* 卡片背面的小放大镜按钮：点它才放大预览 */
+.card-zoom {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--mint-50);
+  color: var(--teal-800);
+  cursor: zoom-in;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+/* 透明外扩热区：手指点得到，视觉上仍是一个小圆扣 */
+.card-zoom::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+.card-zoom svg { width: 100%; height: 100%; display: block; }
+.card-zoom:hover { background: var(--mint-100); transform: scale(1.08); }
+
+/* 已翻面、已归位的小标记 */
+.card-mark {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal-500);
+  opacity: .85;
+}
+
+/* ---------------- 右侧：周期表归位区 ---------------- */
+.table-panel { overflow: hidden; }
+
+.table-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 14px 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ptable {
+  display: grid;
+  grid-template-columns: 24px repeat(8, var(--cell, 42px));
+  gap: 3px;
+  align-content: start;
+}
+
+.pt-corner { width: 24px; }
+
+.pt-group {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--teal-700, #0f766e);
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-period {
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+.pt-cell {
+  position: relative;
+  width: var(--cell, 42px);
+  height: var(--cell, 42px);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 254, 248, .92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color .22s ease-out, border-color .22s ease-out, box-shadow .22s ease-out;
+}
+
+.pt-cell.is-empty {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* 空白格点阵，保持新古典秩序感 */
+.pt-cell.is-empty::after {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(6, 95, 70, .10);
+}
+
+/* 未归位前只显示原子序数：需要学生自己根据符号和位置判断放在哪一格 */
+.pt-cell .pt-num {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  color: #3f5c55;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* 元素符号在卡片归位后才出现（归位小卡片自带符号） */
+.pt-cell .pt-sym { display: none; }
+
+.pt-cell .pt-name { display: none; }
+
+.pt-cell.is-noble { background: rgba(240, 253, 250, .7); }
+.pt-cell.is-noble .pt-sym { color: #6b8f88; }
+
+.pt-cell.is-hover { border-color: var(--teal-500); background: #f1fdfa; box-shadow: 0 0 0 2px rgba(13, 148, 136, .16); }
+.pt-cell.is-wrong { border-color: #d64f45; background: var(--red-bg); box-shadow: 0 0 0 2px rgba(179, 38, 30, .12); }
+.pt-cell.is-correct { border-color: var(--teal-600); background: #f0fdfa; }
+
+/* 归位槽 */
+.pt-cell .pt-slot {
+  position: absolute;
+  inset: 2px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.placed-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--paper);
+  border: 1px solid var(--teal-600);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.placed-card .pc-sym {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--teal-900);
+  white-space: nowrap;
+}
+.placed-card .pc-value {
+  font-size: 13px;
+  color: var(--teal-700, #0f766e);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.placed-card.is-wrong { border-color: #d64f45; background: #fff7f6; }
+.placed-card.is-wrong .pc-sym,
+.placed-card.is-wrong .pc-value { color: var(--red); }
+
+.chart-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px 8px;
+}
+
+.chart-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.chart-empty {
+  padding: 34px 20px;
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: .03em;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+
+/* ---------------- 计算器 ---------------- */
+.calc-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calc-formula {
+  padding: 7px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  background: rgba(240, 253, 250, .6);
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: .02em;
+  color: var(--teal-900);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.calc-formula span { font-size: 14px; color: var(--ink-soft); letter-spacing: .02em; }
+
+.calc-row { display: flex; gap: 8px; align-items: center; }
+
+.calc-select {
+  flex: 1;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 17px;
+  font-family: var(--font-sans);
+}
+
+.calc-result {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-2);
+  padding: 6px 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.calc-result .r-label { font-size: 16px; color: var(--ink-soft); letter-spacing: .04em; }
+.calc-result .r-value {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  color: var(--teal-800);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.calc-result .r-value small { font-size: 16px; }
+
+.calc-foot {
+  font-size: 15px;
+  color: #6f7d78;
+  text-align: center;
+  letter-spacing: .02em;
+}
+
+/* ---------------- 计算器浮层（默认收起） ---------------- */
+.calc-pop {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  width: 430px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgba(16, 48, 43, .18);
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.calc-pop[hidden] { display: none; }
+
+.calc-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--teal-900);
+  letter-spacing: .04em;
+}
+
+.calc-pop-close {
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 15px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.calc-pop-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 图表头部右侧的计算器开关 */
+.calc-toggle {
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 15px;
+  color: var(--teal-800);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  letter-spacing: .02em;
+  transition: background .18s ease, color .18s ease;
+}
+.calc-toggle:hover { background: var(--mint-50); }
+.calc-toggle.is-on { background: var(--teal-800); border-color: var(--teal-800); color: #fff; }
+
+/* 观察记录里的最近翻面与说明 */
+.recent-line {
+  font-size: 17px;
+  color: var(--ink-soft);
+  letter-spacing: .01em;
+}
+.recent-line b { color: var(--teal-800); font-size: 19px; }
+
+.side-hint-text {
+  margin-top: auto;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line);
+  font-size: 16px;
+  line-height: 1.4;
+  color: #5f6d68;
+}
+
+.calc-hint { font-size: 15px; color: #6f7d78; line-height: 1.5; letter-spacing: .01em; }
+
+/* 散点图头部的小工具按钮（叠加原子半径） */
+.chart-toggle {
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 15px;
+  color: var(--teal-800);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  letter-spacing: .02em;
+  transition: background .18s ease, color .18s ease;
+}
+.chart-toggle:hover { background: var(--mint-50); }
+.chart-toggle.is-on { background: var(--teal-800); border-color: var(--teal-800); color: #fff; }
+
+/* ---------------- 点击卡片后的放大预览 ---------------- */
+.chem-card.is-previewing { opacity: 0; }
+
+.card-preview-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(18, 38, 34, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition: background .3s ease, backdrop-filter .3s ease;
+  pointer-events: none;
+}
+.card-preview-layer.is-on {
+  background: rgba(18, 38, 34, .22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.chem-card.card-preview {
+  position: fixed;
+  z-index: 302;
+  margin: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow: 0 36px 80px rgba(8, 36, 31, .32);
+  transition: transform .4s cubic-bezier(.2, .88, .26, 1);
+}
+
+/* ---------------- 统计 / 柱状图面板 ---------------- */
+/* 观察记录面板：字号放大后压缩留白，保证底部两行说明不被裁切 */
+.side-panel .panel-head { height: 46px; }
+
+.side-body {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 16px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mini-stat {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper-2);
+  padding: 4px 10px;
+}
+.mini-stat .ms-label { font-size: 16px; color: var(--ink-soft); letter-spacing: .03em; }
+.mini-stat .ms-value {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  color: var(--teal-900);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.mini-stat .ms-value small { font-size: 15px; color: var(--ink-soft); }
+
+.bar-chart-wrap { flex: 1; min-height: 0; }
+
+/* ---------------- 记录面板补充 ---------------- */
+.record-chart {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-2);
+  padding: 8px;
+}
+
+.record-note {
+  font-size: 16px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  letter-spacing: .01em;
+}
+
+/* 前20号课堂版。以原课件 1920 x 1080 舞台为基准，平板横向等比缩放。 */
+.task-page {overscroll-behavior:none;}
+.task-page #stage {padding:0 22px 21px;}
+.task-page .topbar {height:102px;}
+.back-link, .task-page .btn, .theme-toggle, .progress-chip {font-size:21px; border-radius:8px;height:56px;}
+.eyebrow {font-size:18px;letter-spacing:.10em;}
+h1 {font-size:34px; letter-spacing:.03em;}
+.panel::after {opacity:.28;}
+.panel-title {font-size:24px;letter-spacing:.04em;}
+.panel-title::before {height:20px; width:5px;}
+.panel-hint {font-size:19px;letter-spacing:0;}
+.top-row {flex-basis:421px;grid-template-columns:426px minmax(0,1fr) 430px;gap:16px;}
+.info-body {padding:22px 19px 20px;}
+.info-steps {gap:20px;padding:0 2px 0 33px;line-height:1.56;font-size:23px;color:var(--ink);}
+.info-steps li {padding-left:3px;}
+.info-steps li::marker {font-size:22px;color:var(--teal-700);font-weight:600;}
+.table-wrap {padding:5px 19px 13px;}
+.ptable {width:100%;height:100%;grid-template-columns:55px repeat(8,minmax(0,1fr));grid-template-rows:34px repeat(4,minmax(0,1fr));gap:5px;}
+.pt-group,.pt-period,.pt-corner {display:grid; place-items:center;width:auto;height:auto;font-size:21px;letter-spacing:.02em;color:var(--teal-800);font-weight:600;}
+.pt-corner {font-size:17px;letter-spacing:0;}
+.pt-period {font-size:24px;}
+.pt-cell {width:100%;height:100%;border-radius:6px;border-color:var(--line-strong);}
+.pt-cell.is-empty::after {display:none;}
+.pt-cell .pt-num {font-size:27px;font-weight:500;}
+.pt-cell.is-reference:not(.is-wrong):not(.is-hover) {background:#f1f3f1;border-color:#e1e6e4;}
+.pt-cell.is-reference .pt-num {font-size:22px;opacity:.68;}
+html[data-theme="dark"] .pt-cell.is-reference:not(.is-wrong):not(.is-hover){background:#243330; border-color:#334944;}
+.pt-cell.is-hover {z-index:2;outline:3px solid var(--teal-500);}
+.pt-cell.is-correct .pt-num,.pt-cell.is-wrong .pt-num {visibility:hidden;}
+.placed-card {background:var(--mint-50);gap:3px; border:0;border-radius:4px;}
+.placed-card .pc-sym {font-size:26px;}
+.placed-card .pc-value {font-size:19px;}
+.pt-cell.is-wrong .placed-card {border:2px solid var(--red);}
+.side-panel .panel-head {height:54px;}
+.side-body {padding:24px 18px 0;gap:23px;}
+.stat-row {gap:10px;}
+.mini-stat {padding:12px 5px; text-align:center; background:var(--mint-50);border-radius:8px;}
+.mini-stat .ms-label {font-size:20px; letter-spacing:0;}
+.mini-stat .ms-value {font-size:38px; font-weight:600; margin-top:4px;}
+.recent-line,.recent-line b {font-size:22px;}
+.data-note {margin:0 20px 20px; padding-top:18px; border-top:1px dashed var(--line-strong); line-height:1.55;font-size:20px; color:var(--ink-soft);}
+.source {font-size:17px;margin-top:6px;}
+.lower {grid-template-columns:718px minmax(0,1fr); gap:16px;}
+.pool-panel, .chart-panel {min-width:0; min-height:0;}
+.pool-panel .pool {touch-action:none;}
+.pool::before {inset:9px;}
+.pool-watermark:not([hidden]) {position:absolute; inset:0; display:grid;place-items:center;font-size:30px;letter-spacing:.07em; color:var(--teal-700);}
+.chem-card {width:108px;height:88px;}
+.card-sym {font-weight:600;font-size:36px;letter-spacing:0;}
+.card-sym.ion {font-size:31px;}
+.card-face.back {padding-bottom:13px;}
+.card-zoom {width:22px;height:22px;bottom:2px;right:2px;padding:3px;}
+.card-unit {font-size:14px;letter-spacing:0;}
+.calc-toggle,.chart-toggle {font-size:20px;font-weight:600;padding:6px 17px; border-radius:7px;border-color:var(--teal-700);background:var(--mint-50);}
+.chart-wrap {padding:12px 20px 9px;}
+.calc-pop {right:29px;bottom:auto;top:606px; width:472px; box-shadow:0 12px 48px #11352638;}
+.calc-pop-head {font-size:21px;padding:16px;}
+.calc-pop-close {font-size:19px; border-radius:7px;}
+.calc-pop-body {gap:12px;padding:16px;}
+.calc-formula, .calc-result .r-label, .calc-select {font-size:22px;}
+.calc-select {height:58px;}
+.calc-result {align-items:center; padding:10px 16px;}
+.calc-result .r-value {font-size:38px;}
+.calc-result .r-value small {font-size:23px;}
+.calc-foot {font-size:19px;color:var(--ink-soft);}
+.record-body {grid-template-columns:minmax(0,1fr) 748px;gap:16px;padding:17px;}
+.record-chart {padding:7px;}
+.record-table-wrap {touch-action:pan-y;}
+table.record-table td,table.record-table th {padding:6px 9px; white-space:nowrap;}
+table.record-table th {letter-spacing:0;}
+.record-note {font-size:16px;}
+.task-page #stage .toast {position:absolute; bottom:auto; top:27px; left:51%; font-size:20px; padding:10px 16px; white-space:nowrap;}
+.is-complete .lower {grid-template-columns:494px minmax(0,1fr);}
+.is-complete .pool-panel .panel-hint {font-size:0;}
+.is-complete .pool-panel .panel-hint::after {content:"可拖回此处重新摆放";font-size:19px;}
+.is-complete .calc-pop {left:36px; right:auto; top:638px; width:466px;}
+html[data-theme="dark"] .pool .pool-watermark:not([hidden]) {color:var(--teal-700);}
+.card-preview .card-zoom {display:none;}
+.card-preview .card-face.back {padding-bottom:0;}
+.task-page button,.task-page .back-link {touch-action:manipulation;}
+/* 16:10 和 4:3 横屏平板把更多高度留给表格和图表。 */
+@media(max-aspect-ratio:8/5) {
+  #stage {height:1200px;}
+  .top-row {flex-basis:487px;}
+  .pt-group,.pt-period {font-size:24px;}
+  .pt-cell .pt-num {font-size:31px;}
+  .placed-card .pc-sym {font-size:30px;}
+  .placed-card .pc-value {font-size:22px;}
+  .panel-hint {font-size:20px;}
+  .info-body {padding-top:30px;}
+  .info-steps {gap:22px;font-size:25px;}
+  .calc-pop {top:691px;}
+  .is-complete .calc-pop {top:716px;}
+}
+@media(max-aspect-ratio:29/20) {
+  #stage {height:1340px;}
+  .top-row {flex-basis:545px;}
+  .panel-head,.side-panel .panel-head {height:65px;}
+  .info-body {padding-top:34px;}
+  .info-steps {font-size:26px;gap:25px;}
+  .side-body {padding-top:40px;gap:35px;}
+  .recent-line,.recent-line b {font-size:27px;}
+  .data-note {font-size:22px;margin-bottom:35px;}
+  .source {font-size:19px;}
+  .chart-toggle,.calc-toggle,.back-link,.task-page .btn,.theme-toggle {font-size:23px;}
+  .placed-card .pc-sym {font-size:32px;}
+  .placed-card .pc-value {font-size:24px;}
+  .calc-pop {top:746px;}
+  .is-complete .calc-pop {top:818px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .card-inner, .chem-card.card-preview, .card-preview-layer {transition:none;}
+}
+
+@media (any-pointer: coarse) {
+  .chem-card .card-zoom {width:26px; height:26px;}
+  .chem-card .card-zoom::before {inset:-17px -3px -3px -17px; border-radius:5px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .chem-card .card-inner .card-face {transition: none !important;}
+}

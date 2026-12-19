@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>原子半径 · 元素周期律</title>
+  <link rel="stylesheet" href="css/base.css?v=r20-1">
+  <link rel="stylesheet" href="css/task.css?v=r20-ipad-2">
+  <script src="js/theme.js?v=r20-1"></script>
+</head>
+<body class="task-page" data-page="task2">
+  <div id="stage">
+    <!-- 顶栏：返回、标题、记录入口 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← 首页</a>
+        <div class="title-block">
+          <div class="eyebrow" id="eyebrow">原子半径</div>
+          <h1 id="page-title">哪些金属的原子半径与铝接近？</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-toggle" data-theme-toggle type="button">夜间模式</button>
+        <div class="progress-chip" id="progress-chip" aria-live="polite">已归位 0 / 17</div>
+        <button class="btn" id="btn-reset" type="button">重置</button>
+        <button class="btn btn-primary" id="btn-records" type="button">展开记录</button>
+      </div>
+    </header>
+
+    <!-- 主区：周期表横跨顶部，下方左卡片池、右图表 -->
+    <main class="board">
+      <div class="top-row">
+        <section class="panel info-panel">
+          <div class="panel-head"><div class="panel-title">探究步骤</div></div>
+          <div class="info-body">
+            <ol class="info-steps">
+              <li>将卡片拖回元素周期表。</li>
+              <li>观察散点图，写下一条规律和一组支持它的数据。</li>
+              <li>用半径计算器，筛选金属半径与铝相差不超过 15% 的其他金属。</li>
+            </ol>
+          </div>
+        </section>
+        <section class="panel periodic-panel">
+          <div class="panel-head">
+            <div class="panel-title">元素周期表</div>
+            <div class="panel-hint">浅灰格无需归位，放错的卡片可重新拖动</div>
+          </div>
+          <div class="table-wrap" id="periodic"></div>
+        </section>
+        <section class="panel side-panel">
+          <div class="panel-head"><div class="panel-title">观察记录</div></div>
+          <div class="side-body" id="side-body"></div>
+          <div class="data-note"><div>金属用金属半径，其余用共价半径。</div><div class="source">Silberberg &amp; Amateis（2021），图 8.14</div></div>
+        </section>
+      </div>
+      <div class="lower">
+        <section class="panel pool-panel">
+          <div class="panel-head">
+            <div class="panel-title">原子卡片</div>
+            <div class="panel-hint">直接拖动即可归位，轻点翻面查看半径</div>
+          </div>
+          <div class="pool" id="pool"><div class="pool-watermark" id="pool-watermark"></div></div>
+        </section>
+        <section class="panel chart-panel">
+          <div class="panel-head">
+            <div class="panel-title">散点图</div>
+            <button class="calc-toggle" id="calc-toggle" type="button" aria-controls="calc-pop">半径计算器</button>
+          </div>
+          <div class="chart-wrap"><div id="scatter" style="height:100%"></div></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 半径计算器浮层：默认收起，点“半径计算器”展开 -->
+    <div class="calc-pop" id="calc-pop" role="region" aria-label="半径计算器" hidden>
+      <div class="calc-pop-head">
+        <span>金属半径比较 · 以铝为基准</span>
+        <button class="calc-pop-close" id="calc-close" type="button">收起</button>
+      </div>
+      <div class="calc-pop-body" id="calc-body"></div>
+    </div>
+  </div>
+
+  <!-- 展开记录面板（适合截图投屏） -->
+  <div class="record-overlay" id="record-overlay" role="dialog" aria-modal="true" aria-labelledby="record-title">
+    <div class="record-sheet">
+      <div class="record-head">
+        <h2 id="record-title">探究记录</h2>
+        <div style="display:flex;gap:12px">
+          <button class="btn" id="btn-record-reset" type="button">清空记录</button>
+          <button class="btn btn-primary" id="btn-record-close" type="button">收起</button>
+        </div>
+      </div>
+      <div class="record-body">
+        <div class="record-left">
+          <div class="record-stats" id="record-stats"></div>
+          <div class="record-table-wrap">
+            <table class="record-table" id="record-table"></table>
+          </div>
+          <div class="record-note">
+            直接归位也计入记录。停留时间从首次翻面计至正确归位，未翻面的卡片显示“—”。记录保存在当前浏览器。
+          </div>
+        </div>
+        <div class="record-right">
+          <div class="record-chart-title">当前散点图</div>
+          <div class="record-chart" id="record-chart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=r20-1"></script>
+  <script src="js/common.js?v=r20-1"></script>
+  <script src="js/chart.js?v=r20-1"></script>
+  <script src="js/card-task.js?v=r20-ipad-2"></script>
+  <script src="js/task2.js?v=r20-1"></script>
+</body>
+</html>
